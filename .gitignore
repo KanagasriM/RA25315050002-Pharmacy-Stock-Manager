@@ -1,0 +1,6 @@
+__pycache__/
+*.pyc
+.pytest_cache/
+kanagasri_live_state.json
+.DS_Store
+Thumbs.db

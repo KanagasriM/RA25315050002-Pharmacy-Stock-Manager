@@ -1,0 +1,560 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Kanagasri Medical — Pharmacy Stock Manager & Live Backend Portal</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <div id="app">
+      <!-- Login Page: College Name, Title, and Roll Number only -->
+      <section id="opening-view" class="page hidden">
+        <main class="opening-main">
+          <div class="login-card">
+            <div class="accent-bar"></div>
+            <form id="roll-login-form" class="login-body" novalidate>
+              <p class="college-name">
+                SRM Institute of Science and Technology, Tiruchirappalli Campus
+              </p>
+              <h1 class="login-title">
+                Kanagasri Medical &mdash; Pharmacy Stock Manager
+              </h1>
+
+              <div class="field">
+                <label for="login-roll">Roll Number</label>
+                <input
+                  id="login-roll"
+                  name="roll_number"
+                  type="text"
+                  value="RA25315050002"
+                  readonly
+                />
+              </div>
+
+              <div id="roll-login-error" class="alert alert-danger hidden" role="alert"></div>
+
+              <button id="enter-workspace-btn" type="submit" class="btn btn-primary btn-lg btn-full">
+                Enter
+              </button>
+            </form>
+          </div>
+        </main>
+      </section>
+
+      <!-- Integrated Workspace -->
+      <section id="workspace-view" class="page hidden">
+        <div id="workspace-marquee"></div>
+
+        <header class="top-header">
+          <div class="container header-inner">
+            <div class="header-left">
+              <button
+                id="back-cover-btn"
+                type="button"
+                class="icon-btn"
+                title="Back to opening presentation cover"
+                aria-label="Back to opening cover"
+              >
+                <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></svg>
+              </button>
+
+              <div class="brand-lockup">
+                <div class="header-logo" aria-hidden="true">
+                  <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="m10.5 20.5 10-10a4.95 4.95 0 1 0-7-7l-10 10a4.95 4.95 0 1 0 7 7Z"/><path d="m8.5 8.5 7 7"/></svg>
+                </div>
+                <div>
+                  <span class="header-title">Kanagasri Medical</span>
+                  <p id="backend-health-text" class="header-subtitle">
+                    Python Backend Connected
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            <nav class="main-nav" aria-label="Primary sections">
+              <button type="button" class="nav-tab active" data-section="stock">
+                Stock Manager
+              </button>
+              <button type="button" class="nav-tab" data-section="activity">
+                <span>Live Backend Activity</span>
+                <span id="nav-activity-count" class="nav-pill tabular">0</span>
+              </button>
+              <button type="button" class="nav-tab" data-section="structures">
+                Data Structures Lab
+              </button>
+              <button type="button" class="nav-tab" data-section="source">
+                Source &amp; Rubric
+              </button>
+            </nav>
+
+            <div class="header-right">
+              <span id="header-roll-badge" class="badge badge-neutral mono hidden"></span>
+
+              <div id="sse-status-chip" class="sse-pill" title="Real-time Server-Sent Events connection">
+                <span class="sse-dot"></span>
+                <span id="sse-status-label">Live</span>
+              </div>
+
+              <div class="notif-wrap" id="notif-wrap">
+                <button
+                  id="notif-btn"
+                  type="button"
+                  class="btn btn-notif"
+                  aria-expanded="false"
+                  aria-label="Low-stock notifications"
+                >
+                  <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>
+                  <span class="notif-label">Alerts</span>
+                  <span id="notif-count" class="notif-badge hidden tabular">0</span>
+                </button>
+
+                <div id="notif-dropdown" class="notif-dropdown hidden" role="region" aria-label="Low-stock notifications">
+                  <div class="notif-head">
+                    <strong>Low-Stock Notifications</strong>
+                    <button id="notif-close-btn" type="button" class="close-btn" aria-label="Close">&times;</button>
+                  </div>
+                  <div id="notif-list" class="notif-list"></div>
+                  <div id="notif-footer" class="notif-footer hidden">
+                    <button id="notif-filter-btn" type="button" class="link-btn">
+                      Filter low-stock items in Stock Manager &rarr;
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+              <button id="logout-btn" type="button" class="btn btn-outline btn-sm">
+                Logout
+              </button>
+            </div>
+          </div>
+        </header>
+
+        <main class="container main-stack">
+          <!-- Global Python Syntax Error Alert (shown only if mid-edit introduces a syntax error) -->
+          <div id="syntax-error-banner" class="banner banner-danger hidden" role="alert">
+            <div>
+              <strong>Python Syntax Alert in Backend Module</strong>
+              <p id="syntax-error-text"></p>
+            </div>
+            <button type="button" class="btn btn-outline btn-sm" data-jump-section="activity">
+              Inspect Error
+            </button>
+          </div>
+
+          <!-- SECTION 1: STOCK MANAGER -->
+          <section id="section-stock" class="section-pane">
+            <div class="kpi-grid" aria-label="Pharmacy inventory metrics">
+              <div class="kpi-card">
+                <span class="kpi-label">Unique Medicines (set)</span>
+                <strong id="kpi-unique" class="kpi-value tabular">0</strong>
+                <span id="kpi-batches" class="kpi-meta tabular">0 batches &middot; 0 units</span>
+              </div>
+              <div class="kpi-card">
+                <span class="kpi-label">Total Stock Value</span>
+                <strong id="kpi-stock-value" class="kpi-value tabular">Rs. 0.00</strong>
+                <span id="kpi-avg-price" class="kpi-meta tabular">Avg unit: Rs. 0.00</span>
+              </div>
+              <div class="kpi-card">
+                <span class="kpi-label">Total Sales (tuple ledger)</span>
+                <strong id="kpi-sales-value" class="kpi-value tabular">Rs. 0.00</strong>
+                <span id="kpi-sales-meta" class="kpi-meta tabular">0 units across 0 sales</span>
+              </div>
+              <button id="kpi-low-btn" type="button" class="kpi-card kpi-card-btn">
+                <span class="kpi-label">Low-Stock Alerts</span>
+                <strong id="kpi-low-count" class="kpi-value tabular">0</strong>
+                <span id="kpi-low-meta" class="kpi-meta">Click to filter low stock</span>
+              </button>
+            </div>
+
+            <div id="inline-low-banner" class="banner banner-warning hidden">
+              <p id="inline-low-text"></p>
+              <button id="inline-low-filter-btn" type="button" class="btn btn-outline btn-sm">
+                Show Low Stock
+              </button>
+            </div>
+
+            <div class="card workspace-card">
+              <div class="workspace-toolbar">
+                <div class="toolbar-top">
+                  <div class="subtab-group" role="tablist">
+                    <button type="button" role="tab" class="subtab-btn active" data-subtab="stock">
+                      <span>Full Stock List</span>
+                      <span id="subcount-stock" class="subtab-count tabular">0</span>
+                    </button>
+                    <button type="button" role="tab" class="subtab-btn" data-subtab="unique">
+                      <span>Unique Medicines (Set)</span>
+                      <span id="subcount-unique" class="subtab-count tabular">0</span>
+                    </button>
+                    <button type="button" role="tab" class="subtab-btn" data-subtab="expiry">
+                      <span>Expiry Monitor (Extra 1)</span>
+                      <span id="subcount-expiry" class="subtab-count tabular">0</span>
+                    </button>
+                    <button type="button" role="tab" class="subtab-btn" data-subtab="sales">
+                      <span>Sales &amp; Valuation (Extra 2)</span>
+                      <span id="subcount-sales" class="subtab-count tabular">0</span>
+                    </button>
+                  </div>
+
+                  <div class="toolbar-actions">
+                    <button id="open-sell-btn" type="button" class="btn btn-soft">
+                      Sell Medicine
+                    </button>
+                    <button id="open-add-btn" type="button" class="btn btn-primary">
+                      + Add Medicine
+                    </button>
+                    <button id="clear-stock-btn" type="button" class="btn btn-danger-outline" title="Clear all stock and sales">
+                      Clear Stock
+                    </button>
+                    <button id="reset-demo-btn" type="button" class="btn btn-outline" title="Restore initial sample dataset">
+                      Reset Sample
+                    </button>
+                  </div>
+                </div>
+
+                <div id="stock-filter-bar" class="toolbar-filters">
+                  <div class="search-wrap">
+                    <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+                    <input
+                      id="search-input"
+                      type="search"
+                      placeholder="Search medicine name or batch code..."
+                      aria-label="Search medicine name or batch code"
+                    />
+                    <button id="clear-search-btn" type="button" class="clear-search hidden" aria-label="Clear search">&times;</button>
+                  </div>
+
+                  <div class="filter-group">
+                    <button type="button" class="filter-pill active" data-filter="all">All</button>
+                    <button type="button" class="filter-pill" data-filter="low">Low Stock</button>
+                    <button type="button" class="filter-pill" data-filter="out">Out of Stock</button>
+                    <button type="button" class="filter-pill" data-filter="expiring">Expiring / Expired</button>
+                  </div>
+                </div>
+              </div>
+
+              <div id="subtab-context-bar" class="context-bar hidden"></div>
+              <div id="stock-content"></div>
+            </div>
+
+            <!-- Terminal Sync & Live Backend Dock -->
+            <div class="trace-dock">
+              <div class="trace-dock-left">
+                <span class="trace-label">Terminal Sync</span>
+                <code class="trace-fn">python kanagasri_pharmacy.py</code>
+                <span class="trace-summary">or <code>python kanagasri_pharmacy.py add "Dolo 650" 30 25 2027-12-01</code></span>
+              </div>
+              <div class="trace-dock-left">
+                <span class="trace-label">Last Call</span>
+                <code id="dock-last-fn" class="trace-fn">—</code>
+                <span id="dock-last-summary" class="trace-summary">Waiting for activity...</span>
+                <button type="button" class="btn btn-outline btn-xs" data-jump-section="activity">
+                  Live Feed &rarr;
+                </button>
+              </div>
+            </div>
+          </section>
+
+          <!-- SECTION 2: LIVE BACKEND ACTIVITY -->
+          <section id="section-activity" class="section-pane hidden">
+            <div class="activity-header-card card">
+              <div class="activity-header-inner">
+                <div>
+                  <h2 class="section-title">Real-Time Backend Programming &amp; Execution Telemetry</h2>
+                  <p class="section-desc">
+                    Automatically tracks edits to <code>*.py</code> / UI files, hot-reloads
+                    <code>kanagasri_pharmacy.py</code> via <code>importlib.reload</code>, syncs
+                    terminal console runs, and captures unit test execution.
+                  </p>
+                </div>
+                <div class="activity-header-actions">
+                  <button id="run-tests-btn" type="button" class="btn btn-primary">
+                    Run Backend Unit Tests
+                  </button>
+                </div>
+              </div>
+
+              <div id="watched-files-strip" class="watched-strip"></div>
+            </div>
+
+            <div class="activity-grid">
+              <div class="card panel-card">
+                <div class="panel-head">
+                  <h3>Live Execution &amp; Coding Stream</h3>
+                  <span id="stream-count-badge" class="badge badge-neutral tabular">0 events</span>
+                </div>
+                <div id="activity-feed" class="activity-feed"></div>
+              </div>
+
+              <div class="terminal-stack">
+                <div class="card panel-card dark-panel">
+                  <div class="panel-head dark-head">
+                    <h3>Latest Code Diff (<code>difflib</code>)</h3>
+                    <span id="diff-meta-badge" class="mono-tag">No edits captured yet</span>
+                  </div>
+                  <pre id="live-diff-view" class="code-console">Edit any Python file in the folder (such as kanagasri_pharmacy.py) and save to see the live unified diff and automatic module hot-reload here.</pre>
+                </div>
+
+                <div class="card panel-card dark-panel">
+                  <div class="panel-head dark-head">
+                    <h3>Unit Test Runner Output</h3>
+                    <span id="test-status-badge" class="mono-tag">Not run yet</span>
+                  </div>
+                  <pre id="test-output-view" class="code-console">Click "Run Backend Unit Tests" above to execute test_kanagasri_pharmacy.py and view live verification results.</pre>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- SECTION 3: DATA STRUCTURES LAB -->
+          <section id="section-structures" class="section-pane hidden">
+            <div class="card panel-card">
+              <div class="panel-head">
+                <div>
+                  <h3>Interactive Python String Operations Lab</h3>
+                  <p class="panel-sub">
+                    Executes <code>clean_text()</code>, <code>normalize_key()</code>,
+                    <code>format_code()</code>, and <code>truncate_label()</code> directly in Python.
+                  </p>
+                </div>
+              </div>
+              <div class="panel-body">
+                <form id="string-lab-form" class="string-lab-form">
+                  <input
+                    id="string-lab-input"
+                    type="text"
+                    value="  paracetamol_500mg - extra  "
+                    placeholder="Type raw text (e.g.,   km_104 - cetirizine  )"
+                  />
+                  <button type="submit" class="btn btn-primary">Execute in Python</button>
+                </form>
+                <div id="string-lab-results" class="string-results-grid"></div>
+              </div>
+            </div>
+
+            <div class="structures-grid">
+              <div class="card panel-card">
+                <div class="panel-head">
+                  <h3><code>inventory</code> — Python <code>dict[str, dict]</code></h3>
+                  <span id="struct-dict-count" class="badge badge-neutral tabular">0 keys</span>
+                </div>
+                <pre id="struct-dict-view" class="inspector-pre"></pre>
+              </div>
+
+              <div class="card panel-card">
+                <div class="panel-head">
+                  <h3><code>unique_medicines</code> — Python <code>set[str]</code></h3>
+                  <span id="struct-set-count" class="badge badge-ok tabular">0 unique</span>
+                </div>
+                <div class="panel-body">
+                  <div id="struct-set-pills" class="set-pills"></div>
+                  <pre id="struct-set-repr" class="inspector-pre mt-2"></pre>
+                </div>
+              </div>
+
+              <div class="card panel-card">
+                <div class="panel-head">
+                  <h3><code>sales_ledger</code> — Python <code>list[tuple]</code></h3>
+                  <span id="struct-list-count" class="badge badge-neutral tabular">0 tuples</span>
+                </div>
+                <pre id="struct-list-view" class="inspector-pre"></pre>
+              </div>
+
+              <div class="card panel-card">
+                <div class="panel-head">
+                  <h3>Immutable <code>tuple</code> Constants &amp; Latest Receipt</h3>
+                  <span class="badge badge-neutral">tuple</span>
+                </div>
+                <pre id="struct-tuple-view" class="inspector-pre"></pre>
+              </div>
+            </div>
+          </section>
+
+          <!-- SECTION 4: SOURCE & ACADEMIC RUBRIC -->
+          <section id="section-source" class="section-pane hidden">
+            <div class="card panel-card">
+              <div class="panel-head">
+                <div>
+                  <h3>Academic Rubric Mapping — SRM II B.Sc. Computer Science</h3>
+                  <p class="panel-sub">
+                    Click any requirement row to jump straight to those live lines in
+                    <code>kanagasri_pharmacy.py</code>.
+                  </p>
+                </div>
+              </div>
+              <div class="table-wrap">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Assignment Requirement</th>
+                      <th>Python Function / Object</th>
+                      <th>Lines</th>
+                      <th>Implementation Summary</th>
+                    </tr>
+                  </thead>
+                  <tbody id="rubric-table-body"></tbody>
+                </table>
+              </div>
+            </div>
+
+            <div class="source-layout">
+              <div class="card panel-card source-sidebar">
+                <div class="panel-head">
+                  <h3>Project Files (Flat)</h3>
+                </div>
+                <div id="source-file-list" class="source-file-list"></div>
+
+                <div class="panel-head border-top">
+                  <h3>AST Function Outline</h3>
+                </div>
+                <div id="source-ast-list" class="source-ast-list"></div>
+              </div>
+
+              <div class="card panel-card source-viewer-card">
+                <div class="panel-head">
+                  <div>
+                    <h3 id="source-current-name" class="mono">kanagasri_pharmacy.py</h3>
+                    <span id="source-current-meta" class="panel-sub tabular">Loading...</span>
+                  </div>
+                  <button id="refresh-source-btn" type="button" class="btn btn-outline btn-xs">
+                    Refresh Source
+                  </button>
+                </div>
+                <div id="source-code-lines" class="source-code-lines"></div>
+              </div>
+            </div>
+          </section>
+        </main>
+      </section>
+    </div>
+
+    <!-- Add / Edit Medicine Modal -->
+    <div id="medicine-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="medicine-modal-title">
+      <div class="modal-card">
+        <div class="modal-head">
+          <h2 id="medicine-modal-title">Add Medicine to Stock</h2>
+          <button type="button" class="close-btn" data-close-modal="medicine-modal" aria-label="Close">&times;</button>
+        </div>
+        <form id="medicine-form" class="modal-body form-stack" novalidate>
+          <div id="med-form-error" class="alert alert-danger hidden" role="alert"></div>
+
+          <div class="field">
+            <label for="med-name">Medicine Name</label>
+            <input id="med-name" type="text" placeholder="e.g., Azithromycin 500mg" required />
+            <p id="med-duplicate-hint" class="hint-box hidden"></p>
+          </div>
+
+          <div class="field-row">
+            <div class="field">
+              <label for="med-price">Price (Rs.)</label>
+              <input id="med-price" type="number" min="0" step="0.01" placeholder="0.00" required />
+            </div>
+            <div class="field">
+              <label for="med-quantity">Quantity</label>
+              <input id="med-quantity" type="number" min="0" step="1" placeholder="0" required />
+            </div>
+          </div>
+
+          <div class="field-row">
+            <div class="field">
+              <label for="med-expiry">Expiry Date</label>
+              <input id="med-expiry" type="date" required />
+            </div>
+            <div class="field">
+              <label for="med-threshold">Low-Stock Alert At</label>
+              <input id="med-threshold" type="number" min="0" step="1" value="10" />
+            </div>
+          </div>
+
+          <div class="modal-foot">
+            <button type="button" class="btn btn-outline" data-close-modal="medicine-modal">Cancel</button>
+            <button id="med-submit-btn" type="submit" class="btn btn-primary">Add Medicine</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- Sell Medicine Modal -->
+    <div id="sell-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="sell-modal-title">
+      <div class="modal-card modal-sm">
+        <div class="modal-head">
+          <h2 id="sell-modal-title">Sell Medicine</h2>
+          <button type="button" class="close-btn" data-close-modal="sell-modal" aria-label="Close">&times;</button>
+        </div>
+        <form id="sell-form" class="modal-body form-stack" novalidate>
+          <div id="sell-form-error" class="alert alert-danger hidden" role="alert"></div>
+
+          <div id="sell-select-wrap" class="field">
+            <label for="sell-med-filter">Select Batch</label>
+            <input id="sell-med-filter" type="text" placeholder="Filter in-stock medicines..." />
+            <select id="sell-med-select" aria-label="Select medicine batch"></select>
+          </div>
+
+          <div class="summary-box">
+            <div>
+              <strong id="sell-med-name">—</strong>
+              <p id="sell-med-meta" class="tabular"></p>
+            </div>
+            <span id="sell-med-avail" class="badge badge-neutral tabular">0 in stock</span>
+          </div>
+
+          <div class="field">
+            <label for="sell-qty">Quantity to Sell</label>
+            <div class="qty-step-row">
+              <input id="sell-qty" type="number" min="1" step="1" value="1" required />
+              <button type="button" class="btn btn-outline btn-xs bump-btn" data-bump="1">+1</button>
+              <button type="button" class="btn btn-outline btn-xs bump-btn" data-bump="5">+5</button>
+              <button type="button" class="btn btn-outline btn-xs bump-btn" data-bump="10">+10</button>
+            </div>
+          </div>
+
+          <div class="bill-box">
+            <div class="bill-row">
+              <span>Sale Total</span>
+              <strong id="sell-total-preview" class="tabular">Rs. 0.00</strong>
+            </div>
+            <div class="bill-row muted">
+              <span>Remaining Stock After Sale</span>
+              <span id="sell-remaining-preview" class="tabular">—</span>
+            </div>
+          </div>
+
+          <div id="sell-low-warning" class="alert alert-warning hidden"></div>
+
+          <div class="modal-foot">
+            <button type="button" class="btn btn-outline" data-close-modal="sell-modal">Cancel</button>
+            <button id="sell-submit-btn" type="submit" class="btn btn-primary">Complete Sale</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- Delete Modal -->
+    <div id="delete-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="delete-modal-title">
+      <div class="modal-card modal-xs">
+        <div class="modal-head">
+          <h2 id="delete-modal-title">Delete Medicine Batch?</h2>
+          <button type="button" class="close-btn" data-close-modal="delete-modal" aria-label="Close">&times;</button>
+        </div>
+        <div class="modal-body form-stack">
+          <div id="delete-error" class="alert alert-danger hidden" role="alert"></div>
+          <p id="delete-confirm-text" class="confirm-text"></p>
+          <div class="modal-foot">
+            <button type="button" class="btn btn-outline" data-close-modal="delete-modal">Cancel</button>
+            <button id="delete-confirm-btn" type="button" class="btn btn-danger">Delete</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div id="toast-stack" class="toast-stack" aria-live="polite"></div>
+
+    <script src="app.js"></script>
+  </body>
+</html>
